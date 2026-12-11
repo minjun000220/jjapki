@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>jjapki · 잊기 전에, 딱 맞춰 다시</title>
+    <meta name="description" content="jjapki는 Anki의 간격 반복 알고리즘을 웹으로 옮긴 플래시카드 앱입니다. 설치 없이 브라우저에서, 내 색깔로." />
+    <meta name="theme-color" content="#f7f5f0" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="jjapki" />
+    <meta property="og:title" content="jjapki" />
+    <meta property="og:description" content="잊기 전에, 딱 맞춰 다시. 브라우저에서 쓰는 간격 반복 플래시카드." />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <script>
+      // apply saved colours before first paint (no flash)
+      try {
+        var pid = localStorage.getItem('jjapki.currentProfile') || 'default';
+        var t = JSON.parse(localStorage.getItem('jjapki.theme.' + pid) || 'null');
+        var dark = t && t.mode === 'dark' || (!t || t.mode === 'system') && matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (t && t.accent) document.documentElement.style.setProperty('--accent', t.accent);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
