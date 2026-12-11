@@ -16,6 +16,14 @@
 
 데이터는 모두 브라우저의 IndexedDB에 저장되며 서버나 회원가입이 필요 없습니다.
 
+## 안드로이드 앱
+
+- **설치**: 휴대폰에서 [jjapki.apk](https://github.com/minjun000220/jjapki/releases/download/latest/jjapki.apk)를 내려받아 엽니다. 처음에는 “출처를 알 수 없는 앱 설치”를 허용해야 합니다.
+- `main` 에 푸시할 때마다 GitHub Actions(`.github/workflows/android.yml`)가 APK를 빌드해 [latest 릴리스](https://github.com/minjun000220/jjapki/releases/tag/latest)에 올립니다. 빌드 번호가 버전이 되므로 새 APK는 기존 앱 위에 업데이트로 설치됩니다.
+- 서명: 저장소의 `android/app/sideload.keystore`(비밀번호 `android`)는 직접 설치용입니다. Play 스토어에 올릴 때는 새 키를 만들어 저장소 Secrets(`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`)에 넣으세요.
+- 앱은 [Capacitor](https://capacitorjs.com) 로 웹앱을 감싼 것입니다 (`android/`, `ios/`). 로컬 빌드: Node 24 + JDK 21 + Android SDK 에서 `npm run build && npx cap sync && cd android && ./gradlew assembleRelease`.
+- **아이폰**: Safari에서 사이트를 열고 공유 → “홈 화면에 추가”로 앱처럼 쓸 수 있습니다. 네이티브 앱은 Mac의 Xcode에서 `ios/App` 을 열어 빌드합니다 (App Store 배포에는 Apple 개발자 계정 필요).
+
 ## 개발
 
 ```bash
