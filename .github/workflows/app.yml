@@ -41,10 +41,10 @@ jobs:
           echo "ANDROID_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}" >> "$GITHUB_ENV"
 
       - name: Build APK
-        env:
-          APP_VERSION_CODE: ${{ github.run_number }}
-          APP_VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
+          # +100 keeps versions above the builds made by the earlier android.yml workflow
+          export APP_VERSION_CODE=$((GITHUB_RUN_NUMBER + 100))
+          export APP_VERSION_NAME=1.0.$APP_VERSION_CODE
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
@@ -58,7 +58,6 @@ jobs:
   ios:
     runs-on: macos-latest
     env:
-      BUILD_NUMBER: ${{ github.run_number }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
     steps:
       - uses: actions/checkout@v4
@@ -72,6 +71,7 @@ jobs:
           npm ci
           npm run build
           npx cap sync ios
+          echo "BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 100))" >> "$GITHUB_ENV"
 
       # Always: an unsigned .ipa you can install with your own Apple ID
       # through Sideloadly / AltStore (no paid developer account needed).
@@ -143,5 +143,5 @@ jobs:
             echo '**아이폰**: `jjapki.ipa` 는 서명되지 않은 파일이에요. 컴퓨터의 Sideloadly 나 AltStore 로 내 Apple ID 로 서명해 설치하세요 (무료 Apple ID 는 7일마다 다시 설치). 자세한 방법은 README 를 보세요.'
           } > notes.md
           gh release create latest out/* --repo "$REPO" \
-            --title "jjapki 앱 (빌드 ${{ github.run_number }})" \
+            --title "jjapki 앱 (빌드 $((GITHUB_RUN_NUMBER + 100)))" \
             --notes-file notes.md --target "${{ github.sha }}"
