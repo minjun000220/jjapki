@@ -1,6 +1,7 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import { useCollection } from '../../lib/store.jsx';
+import { isNative } from '../../lib/native.js';
 
 const NAV = [
   { to: '/app', end: true, icon: 'home', label: '홈' },
@@ -16,7 +17,7 @@ export default function AppShell() {
   return (
     <div className="shell">
       <aside className="rail">
-        <Link to="/" className="brand">
+        <Link to={isNative ? '/app' : '/'} className="brand">
           <img src="/logo.svg" alt="" width="30" height="30" />
           <span>jjapki</span>
         </Link>

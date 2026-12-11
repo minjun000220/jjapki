@@ -1,4 +1,6 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { isNative, setupBackButton } from './lib/native.js';
 import Landing from './pages/Landing.jsx';
 import AppShell from './pages/app/AppShell.jsx';
 import Home from './pages/app/Home.jsx';
@@ -10,10 +12,16 @@ import Settings from './pages/app/Settings.jsx';
 import Toast from './components/Toast.jsx';
 
 export default function App() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    let off = () => {};
+    setupBackButton(navigate).then((fn) => { off = fn; });
+    return () => off();
+  }, [navigate]);
   return (
     <>
       <Routes>
-        <Route path="/" element={<Landing />} />
+        <Route path="/" element={isNative ? <Navigate to="/app" replace /> : <Landing />} />
         <Route path="/app/study/:did" element={<Study />} />
         <Route path="/app" element={<AppShell />}>
           <Route index element={<Home />} />
@@ -22,7 +30,7 @@ export default function App() {
           <Route path="stats" element={<Stats />} />
           <Route path="settings" element={<Settings />} />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to={isNative ? '/app' : '/'} replace />} />
       </Routes>
       <Toast />
     </>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">jjapki</string>
+    <string name="title_activity_main">jjapki</string>
+    <string name="package_name">com.minjun.jjapki</string>
+    <string name="custom_url_scheme">com.minjun.jjapki</string>
+</resources>

@@ -5,6 +5,7 @@ import { useCollection } from '../../lib/store.jsx';
 import { ACCENT_PRESETS, SURFACES, FONTS, DEFAULT_THEME, readableOn } from '../../lib/theme.js';
 import { createProfile, deleteProfile, listProfiles, saveProfiles, exportBackup, importBackup } from '../../lib/db.js';
 import { installToeicDeck, TOEIC_ROOT } from '../../lib/toeic.js';
+import { saveTextFile } from '../../lib/native.js';
 
 const RATING_META = [
   { key: 'again', label: '다시' },
@@ -51,12 +52,8 @@ export default function Settings() {
 
   const backup = async () => {
     const data = await exportBackup(db);
-    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `jjapki-${profiles.find((p) => p.id === profileId)?.name || 'backup'}-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const name = `jjapki-${profiles.find((p) => p.id === profileId)?.name || 'backup'}-${new Date().toISOString().slice(0, 10)}.json`;
+    try { await saveTextFile(name, JSON.stringify(data)); } catch (e) { if (!/cancel/i.test(e?.message || '')) notify('백업 파일을 저장하지 못했어요', 'error'); }
   };
   const restore = async (file) => {
     if (!file) return;

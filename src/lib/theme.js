@@ -1,5 +1,6 @@
 // Per-profile appearance: every person picks their own colours.
 import { currentProfileId } from './db.js';
+import { syncStatusBar } from './native.js';
 
 export const ACCENT_PRESETS = [
   { name: '인디고', value: '#5b5bd6' },
@@ -111,4 +112,5 @@ export function applyTheme(theme, el = document.documentElement) {
   el.style.colorScheme = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', bg);
+  syncStatusBar(dark, bg);
 }

@@ -225,7 +225,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
 
 /* ---------------- study ---------------- */
-.study { min-height: 100dvh; display: flex; flex-direction: column; max-width: 760px; margin: 0 auto; padding: 14px 20px calc(20px + env(safe-area-inset-bottom)); }
+.study { min-height: 100dvh; display: flex; flex-direction: column; max-width: 760px; margin: 0 auto; padding: 14px 20px calc(20px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); }
 .study-top { display: flex; align-items: center; gap: 12px; }
 .study-progress { flex: 1; min-width: 0; }
 .study-deck { font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -537,10 +537,10 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 @media (max-width: 760px) {
   :root { --rail: 0px; }
   .rail { display: none; }
-  .shell-main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .shell-main { padding-bottom: calc(72px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); }
   .tabbar {
     display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    padding: 6px 6px calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
     background: color-mix(in srgb, var(--panel) 85%, transparent); backdrop-filter: saturate(1.6) blur(16px);
     border-top: 1px solid var(--line);
   }
@@ -570,7 +570,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
   .deck-filter { width: 100%; }
   .list-deck { display: none; }
   .segmented-lg button { font-size: 14px; padding: 10px 4px; }
-  .study { padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); }
+  .study { padding: 10px 14px calc(14px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); }
   .study-card { padding: 36px 18px; }
   .study-card-menu { opacity: 1; }
   .ratings { gap: 6px; }
@@ -589,5 +589,12 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
   .l-cta .btn { flex: 1; }
   .modal-backdrop { place-items: end center; padding: 0; }
   .modal { width: 100%; border-radius: 22px 22px 0 0; max-height: 92dvh; }
-  .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(86px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); }
 }
+
+/* ---------------- native app (Capacitor) ---------------- */
+html.native body { -webkit-user-select: none; user-select: none; overscroll-behavior-y: none; }
+html.native input, html.native textarea, html.native .card-view { -webkit-user-select: text; user-select: text; }
+html.native .page { padding-top: max(24px, var(--safe-area-inset-top, env(safe-area-inset-top))); }
+html.native .study { padding-top: max(14px, var(--safe-area-inset-top, env(safe-area-inset-top))); }
+html.native .rail { padding-top: max(22px, var(--safe-area-inset-top, env(safe-area-inset-top))); }

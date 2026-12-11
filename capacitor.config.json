@@ -1,0 +1,20 @@
+{
+  "appId": "com.minjun.jjapki",
+  "appName": "jjapki",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#f7f5f0"
+  },
+  "ios": {
+    "backgroundColor": "#f7f5f0",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#5b5bd6",
+      "showSpinner": false
+    }
+  }
+}
