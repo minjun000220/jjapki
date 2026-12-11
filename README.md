@@ -16,13 +16,24 @@
 
 데이터는 모두 브라우저의 IndexedDB에 저장되며 서버나 회원가입이 필요 없습니다.
 
-## 안드로이드 앱
+## 앱 (안드로이드 · 아이폰)
+
+### 안드로이드
 
 - **설치**: 휴대폰에서 [jjapki.apk](https://github.com/minjun000220/jjapki/releases/download/latest/jjapki.apk)를 내려받아 엽니다. 처음에는 “출처를 알 수 없는 앱 설치”를 허용해야 합니다.
-- `main` 에 푸시할 때마다 GitHub Actions(`.github/workflows/android.yml`)가 APK를 빌드해 [latest 릴리스](https://github.com/minjun000220/jjapki/releases/tag/latest)에 올립니다. 빌드 번호가 버전이 되므로 새 APK는 기존 앱 위에 업데이트로 설치됩니다.
+- `main` 에 푸시할 때마다 GitHub Actions(`.github/workflows/app.yml`)가 APK와 IPA를 빌드해 [latest 릴리스](https://github.com/minjun000220/jjapki/releases/tag/latest)에 올립니다. 빌드 번호가 버전이 되므로 새 APK는 기존 앱 위에 업데이트로 설치됩니다.
 - 서명: 저장소의 `android/app/sideload.keystore`(비밀번호 `android`)는 직접 설치용입니다. Play 스토어에 올릴 때는 새 키를 만들어 저장소 Secrets(`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`)에 넣으세요.
 - 앱은 [Capacitor](https://capacitorjs.com) 로 웹앱을 감싼 것입니다 (`android/`, `ios/`). 로컬 빌드: Node 24 + JDK 21 + Android SDK 에서 `npm run build && npx cap sync && cd android && ./gradlew assembleRelease`.
-- **아이폰**: Safari에서 사이트를 열고 공유 → “홈 화면에 추가”로 앱처럼 쓸 수 있습니다. 네이티브 앱은 Mac의 Xcode에서 `ios/App` 을 열어 빌드합니다 (App Store 배포에는 Apple 개발자 계정 필요).
+
+### 아이폰
+
+같은 릴리스에 [jjapki.ipa](https://github.com/minjun000220/jjapki/releases/download/latest/jjapki.ipa)가 함께 올라갑니다. 아이폰은 애플 서명 없이는 앱을 설치할 수 없어서, 아래 셋 중 하나를 고르세요.
+
+1. **Sideloadly / AltStore (무료)**: 컴퓨터(Windows·Mac)에 [Sideloadly](https://sideloadly.io)를 설치하고 아이폰을 케이블로 연결한 뒤 `jjapki.ipa` 를 끌어다 놓고 내 Apple ID로 로그인하면 설치됩니다. 아이폰 **설정 → 일반 → VPN 및 기기 관리**에서 내 Apple ID를 신뢰하고, iOS 16 이상은 **설정 → 개인정보 보호 및 보안 → 개발자 모드**를 켭니다. 무료 Apple ID는 **7일마다 다시 설치**해야 합니다(데이터는 그대로).
+2. **TestFlight (Apple 개발자 계정, 연 99달러)**: 저장소 Settings → Secrets 에 `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`(App Store Connect API 키, Admin 권한), `APPLE_TEAM_ID` 를 넣고 App Store Connect에 번들 ID `com.minjun.jjapki` 앱을 만들어 두면, 푸시할 때마다 자동으로 서명해 TestFlight에 올립니다. 이후 App Store 출시도 여기서 이어집니다.
+3. **홈 화면에 추가 (설치 없음)**: Safari에서 사이트를 열고 공유 → “홈 화면에 추가”. 앱처럼 열리고 오프라인에서도 동작합니다.
+
+Mac이 있다면 `npm run build && npx cap sync ios` 후 Xcode로 `ios/App/App.xcodeproj` 를 열어 직접 기기에 설치할 수도 있습니다.
 
 ## 개발
 
