@@ -1,12 +1,18 @@
 apply plugin: 'com.android.application'
 
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
 android {
     namespace = "com.minjun.jjapki"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.minjun.jjapki"
         minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
         // CI sets these so every build installs as an update over the previous one
         versionCode = Integer.parseInt(System.getenv("APP_VERSION_CODE") ?: "1")
         versionName = System.getenv("APP_VERSION_NAME") ?: "1.0"
@@ -23,24 +29,18 @@ android {
             // Without them, a fixed sideload key in the repo is used so updates keep installing
             // over each other. Do not use the sideload key for a Play Store release.
             def ksFile = System.getenv("ANDROID_KEYSTORE_FILE")
-            storeFile ksFile ? file(ksFile) : file("sideload.keystore")
-            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: "android"
-            keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "jjapki"
-            keyPassword System.getenv("ANDROID_KEY_PASSWORD") ?: "android"
+            storeFile = ksFile ? file(ksFile) : file("sideload.keystore")
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: "android"
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: "jjapki"
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: "android"
         }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig = signingConfigs.release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-    }
-}
-
-repositories {
-    flatDir{
-        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
     }
 }
 
@@ -53,7 +53,6 @@ dependencies {
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
-    implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'
