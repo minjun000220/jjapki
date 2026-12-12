@@ -2,7 +2,7 @@
 //   → { token, user: { id, username, name } }
 // GET  /api/auth  → { auth, ai, user? }  (server capabilities; user when a valid token is sent)
 import { randomBytes } from 'node:crypto';
-import { pipe, cmd } from './_lib/redis.js';
+import { pipe, cmd, redisConfigured, redisDiagnostics } from './_lib/redis.js';
 import { authConfigured, checkPassword, cors, hashPassword, makeToken, readBody, verifyToken } from './_lib/auth.js';
 
 const USERNAME = /^[a-z0-9_]{4,20}$/;
@@ -14,6 +14,13 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     const info = { auth: enabled, ai: !!process.env.ANTHROPIC_API_KEY };
+    if (!enabled) {
+      // tell the admin what is missing (names only, never values)
+      info.missing = [...(process.env.AUTH_SECRET ? [] : ['AUTH_SECRET']), ...(redisConfigured() ? [] : ['REDIS'])];
+      info.redisVars = redisDiagnostics().names;
+    } else {
+      try { await cmd('PING'); } catch (e) { info.auth = false; info.missing = ['REDIS_CONNECT']; info.redisError = String(e.message).slice(0, 120); }
+    }
     const t = enabled && verifyToken(req);
     if (t) {
       const raw = await cmd('GET', `user:${t.u}`);

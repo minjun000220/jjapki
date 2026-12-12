@@ -58,7 +58,7 @@ export default function Login() {
           <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => { setMode('signup'); setError(''); }}>회원가입</button>
         </div>
 
-        {info && !info.auth && !info.error && <p className="form-note">이 서버는 아직 로그인 기능이 켜져 있지 않아요. (관리자: AUTH_SECRET 과 Redis 설정 필요)</p>}
+        {info && !info.auth && !info.error && <SetupNote info={info} />}
 
         {(needServer || server) && (
           <label className="field"><span>서버 주소</span>
@@ -85,6 +85,25 @@ export default function Login() {
         </button>
         <Link to="/app" className="link-btn auth-skip">로그인 없이 이 기기에서만 쓰기</Link>
       </form>
+    </div>
+  );
+}
+
+function SetupNote({ info }) {
+  const miss = info.missing || [];
+  return (
+    <div className="form-note">
+      <b>이 서버는 아직 로그인 기능이 꺼져 있어요.</b>
+      <ul>
+        {miss.includes('AUTH_SECRET') && <li>Vercel 환경 변수에 <code>AUTH_SECRET</code> 이 안 보여요. Production 에 체크했는지 확인하고 다시 배포(Redeploy)하세요.</li>}
+        {miss.includes('REDIS') && (
+          <li>
+            Redis 연결 정보가 안 보여요. Storage 에서 만든 Redis 를 이 프로젝트에 <b>Connect</b> 하고 다시 배포하세요.
+            {info.redisVars?.length > 0 && <> (보이는 변수: {info.redisVars.join(', ')})</>}
+          </li>
+        )}
+        {miss.includes('REDIS_CONNECT') && <li>Redis 에 연결하지 못했어요: {info.redisError}</li>}
+      </ul>
     </div>
   );
 }

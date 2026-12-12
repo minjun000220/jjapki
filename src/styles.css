@@ -586,6 +586,8 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 .auth-submit { justify-content: center; margin-top: 4px; }
 .auth-skip { align-self: center; font-size: 14px; }
 .form-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--hard) 16%, transparent); font-size: 13.5px; line-height: 1.5; }
+.form-note ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.form-note code { font-size: 12.5px; background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 5px; }
 .spinner-sm { width: 16px; height: 16px; border-width: 2px; margin-right: 8px; border-top-color: currentColor; }
 .account-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .avatar-lg { width: 46px; height: 46px; font-size: 19px; }
