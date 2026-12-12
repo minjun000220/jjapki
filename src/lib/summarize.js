@@ -1,6 +1,8 @@
 // Client side of "개념서 요약": downscale photos, then ask Claude either
 // directly with the user's own API key, or through our /api/summarize server.
-import { isNative } from './native.js';
+import { apiBase } from './api.js';
+import { getAccount } from './account.js';
+import { currentProfileId } from './db.js';
 
 const KEY = 'jjapki.ai';
 
@@ -15,9 +17,8 @@ export function saveAiSettings(s) {
 /** Where requests will go, or null if nothing is configured. */
 export function aiRoute(s = loadAiSettings()) {
   if (s.apiKey) return { kind: 'key' };
-  if (s.serverUrl) return { kind: 'server', url: `${s.serverUrl}/api/summarize` };
-  if (!isNative) return { kind: 'server', url: '/api/summarize' };
-  return null;
+  const base = apiBase();
+  return base == null ? null : { kind: 'server', url: `${base}/api/summarize` };
 }
 
 /** Long edge ≤ 1568px (what Claude's vision uses anyway), JPEG. */
@@ -66,13 +67,19 @@ export async function summarizePages(files, { note = '', onStage = () => {} } = 
 
   let res;
   try {
-    res = await fetch(route.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images, note }) });
+    const token = getAccount(currentProfileId())?.token;
+    res = await fetch(route.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ images, note }),
+    });
   } catch {
     throw new Error('요약 서버에 연결하지 못했어요. 인터넷이나 서버 주소를 확인해 주세요.');
   }
   const body = await res.json().catch(() => null);
   if (!res.ok || !body) {
     if (res.status === 404) throw new Error('요약 서버를 찾지 못했어요. 설정에서 내 API 키를 넣어 주세요.');
+    if (res.status === 401 && body?.login) throw Object.assign(new Error('로그인하면 AI 요약을 쓸 수 있어요.'), { login: true });
     throw new Error(body?.error || `요약 서버 오류 (${res.status})`);
   }
   const { normalizeSummary } = await import('./summarize-core.js');

@@ -13,7 +13,7 @@ const NAV = [
 ];
 
 export default function AppShell() {
-  const { ready, profiles, profileId } = useCollection();
+  const { ready, profiles, profileId, account } = useCollection();
   const me = profiles.find((p) => p.id === profileId);
   return (
     <div className="shell">
@@ -30,9 +30,12 @@ export default function AppShell() {
             </NavLink>
           ))}
         </nav>
-        <NavLink to="/app/settings" className="rail-profile">
+        <NavLink to={account?.token ? '/app/settings' : '/app/login'} className="rail-profile">
           <span className="avatar">{(me?.name || '?').slice(0, 1)}</span>
-          <span className="rail-profile-name">{me?.name}</span>
+          <span className="rail-profile-name">
+            {me?.name}
+            <small>{account?.token ? `@${account.user.username}` : '로그인하기'}</small>
+          </span>
         </NavLink>
       </aside>
       <main className="shell-main">

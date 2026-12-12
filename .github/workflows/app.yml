@@ -24,6 +24,8 @@ jobs:
           cache: gradle
 
       - name: Install & build web app
+        env:
+          VITE_API_BASE: ${{ vars.JJAPKI_SERVER_URL }} # e.g. https://jjapki.vercel.app (login · sync · AI)
         run: |
           npm ci
           npm run build
@@ -67,6 +69,8 @@ jobs:
           cache: npm
 
       - name: Install & build web app
+        env:
+          VITE_API_BASE: ${{ vars.JJAPKI_SERVER_URL }}
         run: |
           npm ci
           npm run build

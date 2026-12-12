@@ -5,12 +5,13 @@ import SummaryView, { ClozePreview } from '../../components/SummaryView.jsx';
 import { useCollection, useLoad } from '../../lib/store.jsx';
 import { addNote, ensureDeckPath, newId } from '../../lib/db.js';
 import { aiRoute, summarizePages } from '../../lib/summarize.js';
+import { serverInfo } from '../../lib/api.js';
 
 export const CONCEPT_ROOT = '개념 노트';
 const MAX_PAGES = 4;
 
 export default function ConceptAdd() {
-  const { db, bump, notify } = useCollection();
+  const { db, bump, notify, account } = useCollection();
   const navigate = useNavigate();
   const { data } = useLoad(async (d) => {
     const [decks, notetypes] = await Promise.all([d.decks.toArray(), d.notetypes.toArray()]);
@@ -29,6 +30,9 @@ export default function ConceptAdd() {
   const camRef = useRef(null);
   const fileRef = useRef(null);
   const route = aiRoute();
+  const [info, setInfo] = useState(null);
+  const [needLogin, setNeedLogin] = useState(false);
+  useEffect(() => { if (route?.kind === 'server') serverInfo().then(setInfo); }, [route?.kind]);
 
   useEffect(() => () => pages.forEach((p) => URL.revokeObjectURL(p.url)), []); // eslint-disable-line
 
@@ -50,6 +54,7 @@ export default function ConceptAdd() {
       if (!s.cards.length && !s.sections.length) setError(s.title || '공부할 내용을 찾지 못했어요.');
     } catch (e) {
       console.error(e);
+      if (e.login) setNeedLogin(true);
       setError(e.message || '정리하지 못했어요.');
     } finally {
       setStage(null);
@@ -91,6 +96,30 @@ export default function ConceptAdd() {
 
   if (!data) return null;
 
+  if (route?.kind === 'server' && !account?.token && (info?.auth || needLogin)) {
+    return (
+      <div className="dropzone">
+        <div className="dropzone-art"><Icon name="user" size={34} /></div>
+        <h3>로그인하면 AI 요약을 바로 쓸 수 있어요</h3>
+        <p>개념서 페이지를 찍으면 요약 노트와 암기 카드를 만들어 드려요.<br />로그인하면 휴대폰·웹 어디서든 같은 노트를 볼 수 있어요.</p>
+        <div className="dropzone-actions">
+          <Link className="btn btn-primary btn-lg" to="/app/login?next=/app/add?tab=concept">로그인</Link>
+          <Link className="btn btn-ghost btn-lg" to="/app/login?mode=signup&next=/app/add?tab=concept">회원가입</Link>
+        </div>
+        <p className="help">내 Claude API 키가 있으면 <Link to="/app/settings#ai">설정</Link>에 넣고 로그인 없이 써도 돼요.</p>
+      </div>
+    );
+  }
+  if (route?.kind === 'server' && info && !info.error && !info.ai) {
+    return (
+      <div className="dropzone">
+        <div className="dropzone-art"><Icon name="sparkle" size={34} /></div>
+        <h3>서버에 AI 키가 아직 없어요</h3>
+        <p>관리자가 서버에 ANTHROPIC_API_KEY 를 넣거나,<br />설정에서 내 Claude API 키를 넣으면 쓸 수 있어요.</p>
+        <Link className="btn btn-primary btn-lg" to="/app/settings#ai"><Icon name="settings" size={18} /> 설정으로 가기</Link>
+      </div>
+    );
+  }
   if (!route) {
     return (
       <div className="dropzone">

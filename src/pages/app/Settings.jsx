@@ -1,4 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { signOut } from '../../lib/account.js';
+import { getSyncStatus, onSyncStatus } from '../../lib/sync.js';
 import Icon from '../../components/Icon.jsx';
 import { ask, confirmAsk } from '../../components/Dialog.jsx';
 import Modal from '../../components/Modal.jsx';
@@ -24,7 +27,7 @@ const RATING_PRESETS = [
 ];
 
 export default function Settings() {
-  const { theme, setTheme, profiles, profileId, switchProfile, setProfiles, db, bump, notify } = useCollection();
+  const { theme, setTheme, profiles, profileId, switchProfile, setProfiles, db, bump, notify, account } = useCollection();
   const [newProfile, setNewProfile] = useState(null);
   const restoreRef = useRef(null);
   const set = (patch) => setTheme((t) => ({ ...t, ...patch }));
@@ -59,7 +62,10 @@ export default function Settings() {
   };
   const restore = async (file) => {
     if (!file) return;
-    if (!(await confirmAsk('지금 프로필의 카드를 백업 파일 내용으로 바꿀까요?', { title: '복원', ok: '바꾸기' }))) return;
+    const msg = account?.token
+      ? '지금 프로필의 카드를 백업 파일 내용으로 바꿀까요?\n로그인한 계정과 다른 기기도 이 내용으로 바뀌어요.'
+      : '지금 프로필의 카드를 백업 파일 내용으로 바꿀까요?';
+    if (!(await confirmAsk(msg, { title: '복원', ok: '바꾸기' }))) return;
     try {
       await importBackup(db, JSON.parse(await file.text()));
       bump(); notify('백업을 복원했어요');
@@ -77,6 +83,8 @@ export default function Settings() {
   return (
     <div className="page">
       <header className="page-head"><div><p className="eyebrow">설정</p><h1>나에게 맞게</h1></div></header>
+
+      <AccountPanel />
 
       {/* ---------------- profiles ---------------- */}
       <section className="panel">
@@ -247,11 +255,72 @@ function AiSettings() {
           <button className="icon-btn" onClick={() => setShow((v) => !v)} aria-label="키 보기"><Icon name="eye" size={18} /></button>
         </div>
       </label>
-      <label className="field"><span>또는 요약 서버 주소 <em>(jjapki를 배포한 사이트)</em></span>
+      <label className="field"><span>또는 서버 주소 <em>(jjapki를 배포한 사이트 · 로그인·동기화도 이 주소를 써요)</em></span>
         <input value={s.serverUrl} onChange={(e) => setS({ ...s, serverUrl: e.target.value })} placeholder="https://jjapki.vercel.app" inputMode="url" autoCapitalize="off" spellCheck={false} />
       </label>
       <p className="help">키는 console.anthropic.com 에서 만들 수 있고, 사용한 만큼 요금이 나가요 (한 쪽 정리에 보통 몇십 원). 키를 넣으면 사진이 이 기기에서 Anthropic으로 바로 전송돼요.</p>
       <div className="form-actions"><button className="btn btn-primary" onClick={save}>저장</button></div>
+    </section>
+  );
+}
+
+function ago(ts) {
+  if (!ts) return '아직 안 함';
+  const s = Math.round((Date.now() - ts) / 1000);
+  if (s < 60) return '방금';
+  if (s < 3600) return `${Math.round(s / 60)}분 전`;
+  if (s < 86400) return `${Math.round(s / 3600)}시간 전`;
+  return new Date(ts).toLocaleDateString('ko-KR');
+}
+
+function AccountPanel() {
+  const { account, profileId, sync, notify } = useCollection();
+  const [st, setSt] = useState(getSyncStatus);
+  const [, tick] = useState(0);
+  useEffect(() => onSyncStatus(setSt), []);
+  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(t); }, []);
+
+  if (!account?.token) {
+    return (
+      <section className="panel account-panel">
+        <h3 className="panel-title"><Icon name="user" /> 계정</h3>
+        <p className="help">로그인하면 휴대폰·아이폰·웹에서 같은 카드와 복습 기록을 이어서 쓰고, AI 요약도 쓸 수 있어요. 지금은 이 기기에만 저장돼요.</p>
+        <div className="row-gap">
+          <Link className="btn btn-primary" to="/app/login">로그인</Link>
+          <Link className="btn btn-ghost" to="/app/login?mode=signup">회원가입</Link>
+        </div>
+      </section>
+    );
+  }
+  const logout = async () => {
+    const ok = await confirmAsk('이 기기의 카드와 기록은 그대로 남고, 동기화만 멈춰요.', { title: '로그아웃', ok: '로그아웃' });
+    if (!ok) return;
+    signOut(profileId);
+    notify('로그아웃했어요');
+  };
+  const label = account.expired ? '로그인이 만료됐어요. 다시 로그인해 주세요.'
+    : st.phase === 'syncing' ? '동기화 중…'
+    : st.phase === 'offline' ? `인터넷 연결이 없어요 · 마지막 동기화 ${ago(account.lastSync)}`
+    : st.phase === 'error' ? `동기화 실패: ${st.error}`
+    : account.epoch == null ? '첫 동기화를 기다리는 중'
+    : `동기화됨 · ${ago(account.lastSync)}`;
+  return (
+    <section className="panel account-panel">
+      <h3 className="panel-title"><Icon name="user" /> 계정</h3>
+      <div className="account-row">
+        <span className="avatar avatar-lg">{account.user.name.slice(0, 1)}</span>
+        <div className="account-who">
+          <b>{account.user.name}</b>
+          <span>@{account.user.username}</span>
+        </div>
+      </div>
+      <p className={`sync-line sync-${account.expired ? 'error' : st.phase}`}><span className="sync-dot" />{label}</p>
+      <div className="row-gap">
+        {account.expired
+          ? <Link className="btn btn-primary" to="/app/login">다시 로그인</Link>
+          : <button className="btn btn-soft" onClick={sync} disabled={st.phase === 'syncing'}>지금 동기화</button>}
+        <button className="btn btn-ghost" onClick={logout}>로그아웃</button>
+      </div>
     </section>
   );
 }

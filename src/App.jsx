@@ -10,6 +10,7 @@ import Browse from './pages/app/Browse.jsx';
 import Stats from './pages/app/Stats.jsx';
 import Settings from './pages/app/Settings.jsx';
 import Notes from './pages/app/Notes.jsx';
+import Login from './pages/Login.jsx';
 import Toast from './components/Toast.jsx';
 import DialogHost from './components/Dialog.jsx';
 
@@ -25,6 +26,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={isNative ? <Navigate to="/app" replace /> : <Landing />} />
         <Route path="/app/study/:did" element={<Study />} />
+        <Route path="/app/login" element={<Login />} />
         <Route path="/app" element={<AppShell />}>
           <Route index element={<Home />} />
           <Route path="add" element={<Add />} />

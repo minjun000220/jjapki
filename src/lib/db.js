@@ -1,4 +1,5 @@
 import Dexie from 'dexie';
+import { syncMiddleware } from './sync.js';
 import { DEFAULT_DECK_CONF, CARD_NEW } from './scheduler.js';
 import { STOCK_NOTETYPES, cardOrdsForNote } from './template.js';
 
@@ -41,6 +42,8 @@ export async function deleteProfile(id) {
   const list = listProfiles().filter((p) => p.id !== id);
   saveProfiles(list.length ? list : [{ id: 'default', name: '나', created: Date.now() }]);
   localStorage.removeItem(`jjapki.theme.${id}`);
+  localStorage.removeItem(`jjapki.account.${id}`);
+  localStorage.removeItem(`jjapki.account.${id}.last`);
   if (dbCache.has(id)) { dbCache.get(id).close(); dbCache.delete(id); }
   await Dexie.delete(`jjapki-${id}`);
 }
@@ -62,6 +65,9 @@ export function openCollection(profileId = currentProfileId()) {
   });
   // v2: AI summaries of concept-book pages ("개념 요약")
   db.version(2).stores({ summaries: 'id, did, created' });
+  // v3: rows changed locally that the account sync still has to send
+  db.version(3).stores({ outbox: 'k' });
+  db.use(syncMiddleware(() => db, profileId));
   dbCache.set(profileId, db);
   return db;
 }

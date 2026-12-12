@@ -5,7 +5,10 @@ import Modal from './Modal.jsx';
 
 let show = null;
 
-/** ask({ title, message, ok, cancel, danger, input }) → Promise<boolean | string | null> */
+/**
+ * ask({ title, message, ok, cancel, danger, input }) → Promise<boolean | string | null>
+ * ask({ title, message, buttons: [{ label, value, primary }] }) → Promise<value | null>
+ */
 export function ask(opts) {
   return new Promise((resolve) => {
     if (!show) { resolve(opts.input !== undefined ? null : false); return; }
@@ -23,6 +26,17 @@ export default function DialogHost() {
   if (!d) return null;
   const isInput = d.input !== undefined;
   const done = (ok) => { setD(null); d.resolve(isInput ? (ok ? value : null) : ok); };
+  if (d.buttons) {
+    const pick = (v) => { setD(null); d.resolve(v); };
+    return (
+      <Modal title={d.title || '선택'} onClose={() => pick(null)}
+        footer={d.buttons.map((b) => (
+          <button key={String(b.value)} className={`btn ${b.primary ? 'btn-primary' : 'btn-ghost'}`} onClick={() => pick(b.value)}>{b.label}</button>
+        ))}>
+        {d.message && <p className="dialog-msg">{d.message}</p>}
+      </Modal>
+    );
+  }
   return (
     <Modal
       title={d.title || (isInput ? '입력' : '확인')}

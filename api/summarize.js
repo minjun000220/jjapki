@@ -1,8 +1,10 @@
 // Vercel serverless function: POST /api/summarize
 // body: { images: [{ mediaType, data }], note? }  →  summary JSON
 // Needs ANTHROPIC_API_KEY in the Vercel project's environment variables.
+// When accounts are configured (AUTH_SECRET + Redis), a login token is required.
 import Anthropic from '@anthropic-ai/sdk';
 import { buildRequest, parseResponse } from '../src/lib/summarize-core.js';
+import { authConfigured, cors, verifyToken } from './_lib/auth.js';
 
 const MAX_IMAGES = 4;
 const MAX_BYTES = 4 * 1024 * 1024; // Vercel's request body limit is ~4.5MB
@@ -10,12 +12,12 @@ const MAX_BYTES = 4 * 1024 * 1024; // Vercel's request body limit is ~4.5MB
 export const config = { maxDuration: 120 };
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') return res.status(204).end();
+  if (cors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST 만 받아요' });
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: '서버에 AI 키가 설정되지 않았어요. 설정에서 내 API 키를 넣어 주세요.' });
+
+  // With accounts switched on, only signed-in users may spend the server's key.
+  if (authConfigured() && !verifyToken(req)) return res.status(401).json({ error: '로그인하면 AI 요약을 쓸 수 있어요.', login: true });
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
   const images = Array.isArray(body.images) ? body.images.slice(0, MAX_IMAGES) : [];

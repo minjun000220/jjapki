@@ -2,6 +2,19 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { openCollection, ensureCollection, currentProfileId, setCurrentProfile, listProfiles } from './db.js';
 import { loadTheme, saveTheme, applyTheme } from './theme.js';
 import { installToeicDeck } from './toeic.js';
+import { getAccount, onAccountChange } from './account.js';
+import { syncNow, onLocalChange } from './sync.js';
+import { ask } from '../components/Dialog.jsx';
+
+const chooseFirstSync = () => ask({
+  title: '이 기기에도 카드가 있어요',
+  message: '계정에 저장된 카드와 이 기기의 카드가 서로 달라요.\n\n· 계정 것으로 바꾸기: 이 기기의 카드·기록을 지우고 계정 것을 받아요.\n· 둘 다 합치기: 양쪽 카드를 모두 남겨요. 같은 덱이 두 번 보일 수 있어요.',
+  buttons: [
+    { label: '나중에', value: null },
+    { label: '둘 다 합치기', value: 'merge' },
+    { label: '계정 것으로 바꾸기', value: 'server', primary: true },
+  ],
+});
 
 const Ctx = createContext(null);
 
@@ -50,6 +63,28 @@ export function CollectionProvider({ children }) {
   }, []);
 
   const bump = useCallback(() => setVersion((v) => v + 1), []);
+
+  // ---- account sync: on start, after local edits (debounced), on focus, every 2 minutes
+  const [account, setAccountState] = useState(() => getAccount(profileId));
+  useEffect(() => { setAccountState(getAccount(profileId)); return onAccountChange(() => setAccountState(getAccount(profileId))); }, [profileId]);
+  const loggedIn = !!account?.token;
+  const sync = useCallback(async () => {
+    if (!getAccount(profileId)?.token) return;
+    const changed = await syncNow(db, profileId, { chooseFirstSync });
+    if (changed) bump();
+  }, [db, profileId, bump]);
+  useEffect(() => {
+    if (!ready || !loggedIn) return;
+    sync();
+    let timer = null;
+    const soon = () => { clearTimeout(timer); timer = setTimeout(sync, 4000); };
+    const offLocal = onLocalChange((pid) => pid === profileId && soon());
+    const onVisible = () => document.visibilityState === 'visible' && sync();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', sync);
+    const iv = setInterval(() => document.visibilityState === 'visible' && sync(), 120000);
+    return () => { offLocal(); clearTimeout(timer); clearInterval(iv); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('online', sync); };
+  }, [ready, loggedIn, sync, profileId]);
   const notify = useCallback((msg, kind = 'ok') => {
     setToast({ msg, kind, id: Date.now() });
   }, []);
@@ -59,7 +94,7 @@ export function CollectionProvider({ children }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const value = { db, ready, version, bump, theme, setTheme, profileId, profiles, setProfiles, switchProfile, notify, toast };
+  const value = { db, ready, version, bump, theme, setTheme, profileId, profiles, setProfiles, switchProfile, notify, toast, account, sync };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
