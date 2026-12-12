@@ -11,6 +11,7 @@ import Stats from './pages/app/Stats.jsx';
 import Settings from './pages/app/Settings.jsx';
 import Notes from './pages/app/Notes.jsx';
 import Toast from './components/Toast.jsx';
+import DialogHost from './components/Dialog.jsx';
 
 export default function App() {
   const navigate = useNavigate();
@@ -36,6 +37,7 @@ export default function App() {
         <Route path="*" element={<Navigate to={isNative ? '/app' : '/'} replace />} />
       </Routes>
       <Toast />
+      <DialogHost />
     </>
   );
 }

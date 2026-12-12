@@ -571,6 +571,10 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
   .tabbar .tab span { font-size: 10.5px; }
 }
 
+.btn-danger { background: var(--again); color: var(--again-ink); border-color: transparent; }
+.dialog-msg { margin: 0; line-height: 1.6; white-space: pre-line; }
+.dialog-input { width: 100%; }
+.modal-foot .btn-ghost:first-child { margin-left: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .reveal-up { opacity: 1; transform: none; }

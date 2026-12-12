@@ -8,7 +8,12 @@ import { DEFAULT_DECK_CONF, CARD_NEW, CARD_LEARN, CARD_REVIEW, CARD_RELEARN, day
 import { newId, nextPositions } from './db.js';
 
 let sqlPromise;
-const getSql = () => (sqlPromise ||= initSqlJs({ locateFile: () => wasmUrl }));
+// Load the wasm bytes ourselves: iOS WebViews may serve .wasm with a MIME type
+// that WebAssembly.instantiateStreaming rejects.
+const getSql = () => (sqlPromise ||= fetch(wasmUrl)
+  .then((r) => { if (!r.ok) throw new Error('wasm'); return r.arrayBuffer(); })
+  .then((wasmBinary) => initSqlJs({ wasmBinary }))
+  .catch((e) => { sqlPromise = null; throw e; }));
 
 const isZstd = (u8) => u8.length > 4 && u8[0] === 0x28 && u8[1] === 0xb5 && u8[2] === 0x2f && u8[3] === 0xfd;
 const maybeZstd = (u8) => (isZstd(u8) ? zstd(u8) : u8);

@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
+import { ask, confirmAsk } from '../../components/Dialog.jsx';
 import Modal from '../../components/Modal.jsx';
 import { useCollection } from '../../lib/store.jsx';
 import { ACCENT_PRESETS, SURFACES, FONTS, DEFAULT_THEME, readableOn } from '../../lib/theme.js';
 import { createProfile, deleteProfile, listProfiles, saveProfiles, exportBackup, importBackup } from '../../lib/db.js';
 import { installToeicDeck, TOEIC_ROOT } from '../../lib/toeic.js';
-import { saveTextFile, isNative } from '../../lib/native.js';
+import { saveTextFile, isNative, isIOS } from '../../lib/native.js';
 import { loadAiSettings, saveAiSettings } from '../../lib/summarize.js';
 
 const RATING_META = [
@@ -37,14 +38,14 @@ export default function Settings() {
     switchProfile(p.id);
     notify(`${p.name} 프로필로 바꿨어요`);
   };
-  const renameProfile = (p) => {
-    const name = prompt('새 이름', p.name);
+  const renameProfile = async (p) => {
+    const name = await ask({ title: '이름 바꾸기', input: p.name, ok: '바꾸기' });
     if (!name?.trim()) return;
     saveProfiles(listProfiles().map((x) => (x.id === p.id ? { ...x, name: name.trim() } : x)));
     setProfiles(listProfiles());
   };
   const removeProfile = async (p) => {
-    if (!confirm(`"${p.name}" 프로필과 그 안의 카드·기록을 모두 지울까요?`)) return;
+    if (!(await confirmAsk(`"${p.name}" 프로필과 그 안의 카드·기록을 모두 지울까요?`, { title: '프로필 지우기', danger: true }))) return;
     await deleteProfile(p.id);
     const list = listProfiles();
     setProfiles(list);
@@ -58,7 +59,7 @@ export default function Settings() {
   };
   const restore = async (file) => {
     if (!file) return;
-    if (!confirm('지금 프로필의 카드를 백업 파일 내용으로 바꿀까요?')) return;
+    if (!(await confirmAsk('지금 프로필의 카드를 백업 파일 내용으로 바꿀까요?', { title: '복원', ok: '바꾸기' }))) return;
     try {
       await importBackup(db, JSON.parse(await file.text()));
       bump(); notify('백업을 복원했어요');
@@ -66,7 +67,7 @@ export default function Settings() {
   };
   const reinstallToeic = async () => {
     const exists = await db.decks.where('name').equals(`${TOEIC_ROOT}::하 · 기초`).first();
-    if (exists && !confirm('토익 덱이 이미 있어요. 그래도 1500개를 한 번 더 넣을까요?')) return;
+    if (exists && !(await confirmAsk('토익 덱이 이미 있어요. 그래도 1500개를 한 번 더 넣을까요?', { ok: '넣기' }))) return;
     const n = await installToeicDeck(db);
     bump(); notify(`토익 단어 ${n}개를 넣었어요`);
   };
@@ -206,7 +207,7 @@ export default function Settings() {
           <button className="btn btn-soft" onClick={backup}><Icon name="download" size={18} /> 백업 파일 받기</button>
           <button className="btn btn-soft" onClick={() => restoreRef.current?.click()}><Icon name="upload" size={18} /> 백업에서 복원</button>
           <button className="btn btn-soft" onClick={reinstallToeic}><Icon name="book" size={18} /> 토익 1500 덱 다시 넣기</button>
-          <input ref={restoreRef} type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files[0])} />
+          <input ref={restoreRef} type="file" accept={isIOS ? undefined : 'application/json,.json'} hidden onChange={(e) => { restore(e.target.files[0]); e.target.value = ''; }} />
         </div>
       </section>
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
+import { confirmAsk } from '../../components/Dialog.jsx';
 import Modal from '../../components/Modal.jsx';
 import CardView from '../../components/CardView.jsx';
 import { useCollection, useLoad } from '../../lib/store.jsx';
@@ -127,12 +128,12 @@ function EditCard({ card, note, notetype, decks, onClose }) {
     bump(); notify(card.suspended ? '다시 공부 목록에 넣었어요' : '이 카드는 이제 나오지 않아요'); onClose();
   };
   const forget = async () => {
-    if (!confirm('이 카드의 학습 기록을 지우고 새 카드로 되돌릴까요?')) return;
+    if (!(await confirmAsk('이 카드의 학습 기록을 지우고 새 카드로 되돌릴까요?', { ok: '처음부터' }))) return;
     await db.cards.put({ ...card, type: CARD_NEW, ivl: 0, ease: 0, left: 0, reps: 0, lapses: 0, due: 0 });
     bump(); notify('새 카드로 되돌렸어요'); onClose();
   };
   const remove = async () => {
-    if (!confirm('이 노트와 카드를 지울까요?')) return;
+    if (!(await confirmAsk('이 노트와 카드를 지울까요?', { danger: true }))) return;
     await deleteNotes(db, [note.id]);
     bump(); notify('지웠어요'); onClose();
   };

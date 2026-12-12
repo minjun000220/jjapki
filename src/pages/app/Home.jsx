@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
+import { confirmAsk } from '../../components/Dialog.jsx';
 import Modal from '../../components/Modal.jsx';
 import DeckOptions from '../../components/DeckOptions.jsx';
 import { useCollection, useLoad } from '../../lib/store.jsx';
@@ -59,7 +60,7 @@ export default function Home() {
     setRenaming(null); setName(''); bump();
   };
   const remove = async (d) => {
-    if (!confirm(`"${d.name}" 덱과 안의 카드를 모두 지울까요? 되돌릴 수 없어요.`)) return;
+    if (!(await confirmAsk(`"${d.name.split('::').join(' › ')}" 덱과 안의 카드를 모두 지울까요? 되돌릴 수 없어요.`, { title: '덱 지우기', danger: true }))) return;
     await deleteDeck(db, d.id); bump(); notify('덱을 지웠어요');
   };
 

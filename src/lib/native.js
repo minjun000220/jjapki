@@ -3,13 +3,17 @@ import { Capacitor } from '@capacitor/core';
 
 export const isNative = Capacitor.isNativePlatform();
 export const platform = Capacitor.getPlatform();
+// iPhone/iPad (app or Safari): iOS greys out files whose extension it doesn't know
+// (.apkg) when <input accept> lists it, so we skip `accept` there.
+export const isIOS = platform === 'ios' || (typeof navigator !== 'undefined'
+  && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)));
 
 export async function setupBackButton(navigate) {
   if (!isNative) return () => {};
   const { App } = await import('@capacitor/app');
   const handle = await App.addListener('backButton', () => {
     // close an open dialog first
-    const closeBtn = document.querySelector('.modal-head .icon-btn');
+    const closeBtn = [...document.querySelectorAll('.modal-head .icon-btn')].pop();
     if (closeBtn) { closeBtn.click(); return; }
     const path = window.location.pathname;
     if (path === '/app' || path === '/') App.exitApp();

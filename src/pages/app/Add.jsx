@@ -5,6 +5,7 @@ import { useCollection, useLoad } from '../../lib/store.jsx';
 import { addNote, newId } from '../../lib/db.js';
 import { cardOrdsForNote, clozeNumbers } from '../../lib/template.js';
 import ConceptAdd from './ConceptAdd.jsx';
+import { isIOS } from '../../lib/native.js';
 import { MY_WORDS_DECK, TOEIC_LEVELS } from '../../lib/toeic.js';
 
 const TABS = [
@@ -276,6 +277,7 @@ function FileImport() {
 
   const importApkgFile = async (file) => {
     if (!file) return;
+    if (!/\.(apkg|colpkg|zip)$/i.test(file.name)) { notify('.apkg 파일을 골라 주세요', 'error'); return; }
     try {
       const { importApkg } = await import('../../lib/apkg.js');
       const r = await importApkg(db, file, setProgress);
@@ -310,7 +312,7 @@ function FileImport() {
         <h3 className="panel-title"><Icon name="layers" /> Anki 덱 파일 (.apkg)</h3>
         <p className="help">Anki에서 내보낸 덱이나 AnkiWeb 공유 덱을 그대로 가져와요. 이미지·소리와 복습 기록도 함께 옮겨져요.</p>
         <button className="btn btn-soft btn-lg" onClick={() => ref.current?.click()} disabled={!!progress}><Icon name="upload" size={18} /> {progress || '파일 고르기'}</button>
-        <input ref={ref} type="file" accept=".apkg,.colpkg" hidden onChange={(e) => importApkgFile(e.target.files[0])} />
+        <input ref={ref} type="file" accept={isIOS ? undefined : '.apkg,.colpkg'} hidden onChange={(e) => { importApkgFile(e.target.files[0]); e.target.value = ''; }} />
       </div>
       <div className="panel">
         <h3 className="panel-title"><Icon name="file" /> 텍스트 붙여넣기</h3>

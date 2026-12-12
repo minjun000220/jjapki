@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
+import { confirmAsk } from '../../components/Dialog.jsx';
 import SummaryView from '../../components/SummaryView.jsx';
 import { useCollection, useLoad } from '../../lib/store.jsx';
 import { summaryToText } from '../../lib/summarize.js';
@@ -71,7 +72,7 @@ function NoteDetail({ id }) {
     catch { notify('복사하지 못했어요', 'error'); }
   };
   const remove = async () => {
-    if (!confirm('이 요약 노트를 지울까요? (만든 카드는 그대로 남아요)')) return;
+    if (!(await confirmAsk('이 요약 노트를 지울까요? 만든 카드는 그대로 남아요.', { danger: true }))) return;
     await db.summaries.delete(id);
     bump();
     navigate('/app/notes');
