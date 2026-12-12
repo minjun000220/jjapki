@@ -115,7 +115,7 @@ export default function ConceptAdd() {
       <div className="dropzone">
         <div className="dropzone-art"><Icon name="sparkle" size={34} /></div>
         <h3>서버에 AI 키가 아직 없어요</h3>
-        <p>관리자가 서버에 ANTHROPIC_API_KEY 를 넣거나,<br />설정에서 내 Claude API 키를 넣으면 쓸 수 있어요.</p>
+        <p>관리자가 서버에 GEMINI_API_KEY (무료) 나 ANTHROPIC_API_KEY 를 넣거나,<br />설정에서 내 Claude API 키를 넣으면 쓸 수 있어요.</p>
         <Link className="btn btn-primary btn-lg" to="/app/settings#ai"><Icon name="settings" size={18} /> 설정으로 가기</Link>
       </div>
     );

@@ -65,7 +65,7 @@ npm run build    # dist/
 
 1. **Storage › Upstash for Redis** (Marketplace) 를 만들어 이 프로젝트에 연결합니다. 무료 요금제로 충분하고, `KV_REST_API_URL` · `KV_REST_API_TOKEN` 환경 변수가 자동으로 들어갑니다.
 2. **Settings › Environment Variables** 에 `AUTH_SECRET` 을 추가합니다. 아무도 모르는 긴 임의 문자열이면 됩니다 (예: 터미널에서 `openssl rand -hex 32`). 바꾸면 모든 사용자가 다시 로그인해야 합니다.
-3. (AI 요약) 같은 곳에 `ANTHROPIC_API_KEY` 를 추가합니다.
+3. (AI 요약, 선택) 같은 곳에 `GEMINI_API_KEY` (무료) 또는 `ANTHROPIC_API_KEY` 를 추가합니다. 아래 “AI 요약 설정” 참고.
 4. Redeploy.
 
 로그인 기능이 켜져 있으면 서버의 AI 요약은 **로그인한 사람만** 쓸 수 있습니다. 비밀번호는 scrypt 로 해시해서 저장하고, 로그인은 180일짜리 서명 토큰으로 유지됩니다. 같은 아이디로 비밀번호를 10번 틀리면 15분 동안 막힙니다.
@@ -76,12 +76,12 @@ npm run build    # dist/
 
 ## AI 요약 설정
 
-개념서 요약은 Anthropic의 Claude API(`claude-opus-5-5`, 이미지 입력 + JSON 스키마 출력)를 씁니다. 둘 중 하나가 필요합니다.
+개념서 요약은 서버(`api/summarize.js`)가 AI를 불러서 합니다. Vercel 환경 변수에 둘 중 하나를 넣고 다시 배포하세요.
 
-1. **서버 키 (웹사이트 기본)**: Vercel 프로젝트의 환경 변수에 `ANTHROPIC_API_KEY` 를 넣으면 `api/summarize.js` 가 대신 호출합니다. 키는 서버에만 있고, 로그인 기능이 켜져 있으면 로그인한 사람만 쓸 수 있습니다. 앱(안드로이드·아이폰)에서는 설정 › AI 요약 › “요약 서버 주소”에 배포한 사이트 주소(예: `https://jjapki.vercel.app`)를 넣으세요.
-2. **내 API 키**: 설정 › AI 요약에 각자 키를 넣으면 그 기기에서 Anthropic으로 바로 보냅니다 (키는 그 기기에만 저장).
+- **`GEMINI_API_KEY` (무료로 시작 가능, 추천)**: [Google AI Studio](https://aistudio.google.com) 에 구글 계정으로 로그인 › **Get API key** 에서 받습니다. 서버가 쓸 수 있는 최신 안정판 Flash 모델을 자동으로 고릅니다 (`GEMINI_MODEL` 로 직접 지정 가능). 무료 등급은 분·일 단위 사용 한도가 있고, 보낸 내용이 구글 서비스 개선에 쓰일 수 있습니다.
+- **`ANTHROPIC_API_KEY`**: Claude(`claude-opus-5-5`)를 씁니다. 사용한 만큼 요금이 나갑니다. 둘 다 있으면 Gemini 를 쓰고, `AI_PROVIDER=anthropic` 이면 Claude 를 씁니다.
 
-API는 사용량만큼 요금이 나갑니다. 키는 [console.anthropic.com](https://console.anthropic.com) 에서 만듭니다. 서버 키는 가입한 사람 누구나 쓸 수 있으니(가입은 누구나 가능), 공개 사이트라면 Anthropic 콘솔에서 월 사용 한도를 걸어 두세요.
+로그인 기능이 켜져 있으면 서버 AI 요약은 로그인한 사람만 쓸 수 있습니다. 서버 키 대신 각자 Claude 키를 설정 › AI 요약에 넣어 쓸 수도 있습니다 (그 기기에서 Anthropic 으로 바로 전송).
 
 ## 구조
 

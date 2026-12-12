@@ -71,14 +71,13 @@ const SYSTEM = `당신은 학생이 개념서(교과서·수험서) 페이지를
 페이지가 한국어면 한국어로, 다른 언어면 그 언어로 쓰되 설명은 한국어로 씁니다.
 사진에 공부할 내용이 없으면 title 에 그 이유를 쓰고 나머지 배열은 비웁니다.`;
 
-/** Request body for messages.create / stream. `images` = [{ mediaType, data(base64) }] */
+const userText = (n, note) => `${n > 1 ? `개념서 ${n}쪽을 한 번에 정리해 주세요.` : '이 개념서 페이지를 정리해 주세요.'}${note ? `\n\n추가 요청: ${note}` : ''}`;
+
+/** Claude: request body for messages.create / stream. `images` = [{ mediaType, data(base64) }] */
 export function buildRequest(images, { note = '' } = {}) {
   const content = [
     ...images.map((img) => ({ type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.data } })),
-    {
-      type: 'text',
-      text: `${images.length > 1 ? `개념서 ${images.length}쪽을 한 번에 정리해 주세요.` : '이 개념서 페이지를 정리해 주세요.'}${note ? `\n\n추가 요청: ${note}` : ''}`,
-    },
+    { type: 'text', text: userText(images.length, note) },
   ];
   return {
     model: MODEL,
@@ -89,6 +88,34 @@ export function buildRequest(images, { note = '' } = {}) {
     system: SYSTEM,
     messages: [{ role: 'user', content }],
   };
+}
+
+/** Gemini: body for POST v1beta/models/{model}:generateContent */
+export function buildGeminiRequest(images, { note = '' } = {}) {
+  return {
+    systemInstruction: { parts: [{ text: SYSTEM }] },
+    contents: [{
+      role: 'user',
+      parts: [
+        ...images.map((img) => ({ inlineData: { mimeType: img.mediaType, data: img.data } })),
+        { text: userText(images.length, note) },
+      ],
+    }],
+    generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SUMMARY_SCHEMA, maxOutputTokens: 16000 },
+  };
+}
+
+/** Gemini: generateContent response → validated summary (throws with a Korean message). */
+export function parseGeminiResponse(res) {
+  if (res?.promptFeedback?.blockReason) throw new Error('이 사진은 정리할 수 없다고 해요. 다른 페이지로 해 보세요.');
+  const cand = res?.candidates?.[0];
+  if (!cand) throw new Error('정리 결과가 비어 있어요. 다시 시도해 주세요.');
+  if (cand.finishReason === 'MAX_TOKENS') throw new Error('내용이 너무 길어요. 한 번에 한 쪽씩 찍어 주세요.');
+  if (cand.finishReason === 'SAFETY' || cand.finishReason === 'PROHIBITED_CONTENT') throw new Error('이 사진은 정리할 수 없다고 해요. 다른 페이지로 해 보세요.');
+  const text = (cand.content?.parts || []).filter((p) => typeof p.text === 'string' && !p.thought).map((p) => p.text).join('');
+  let raw;
+  try { raw = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { throw new Error('정리 결과를 읽지 못했어요. 다시 시도해 주세요.'); }
+  return normalizeSummary(raw);
 }
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');

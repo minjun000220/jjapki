@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   const enabled = authConfigured();
 
   if (req.method === 'GET') {
-    const info = { auth: enabled, ai: !!process.env.ANTHROPIC_API_KEY };
+    const info = { auth: enabled, ai: !!(process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY) };
     if (!enabled) {
       // tell the admin what is missing (names only, never values)
       info.missing = [...(process.env.AUTH_SECRET ? [] : ['AUTH_SECRET']), ...(redisConfigured() ? [] : ['REDIS'])];

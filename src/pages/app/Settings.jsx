@@ -246,19 +246,19 @@ function AiSettings() {
     <section className="panel" id="ai">
       <h3 className="panel-title"><Icon name="sparkle" /> AI 요약 (개념서)</h3>
       <p className="help">
-        개념서 사진을 요약하고 카드를 만들 때 Anthropic의 Claude를 써요.
-        {isNative ? ' 앱에서는 아래 둘 중 하나가 필요해요.' : ' 사이트에 요약 서버가 켜져 있으면 비워 둬도 돼요.'}
+        개념서 사진은 jjapki 서버의 AI(Google Gemini 등)가 요약해요. 로그인만 하면 따로 넣을 건 없어요.
+        {isNative ? ' 앱은 아래 서버 주소가 필요해요 (앱에 미리 들어 있으면 비워 둬도 돼요).' : ''}
       </p>
-      <label className="field"><span>내 Claude API 키 <em>(이 기기에만 저장)</em></span>
+      <label className="field"><span>(선택) 내 Claude API 키 <em>— 서버 대신 내 키로 쓰고 싶을 때 · 이 기기에만 저장</em></span>
         <div className="row-gap">
           <input type={show ? 'text' : 'password'} value={s.apiKey} onChange={(e) => setS({ ...s, apiKey: e.target.value })} placeholder="sk-ant-..." autoComplete="off" spellCheck={false} />
           <button className="icon-btn" onClick={() => setShow((v) => !v)} aria-label="키 보기"><Icon name="eye" size={18} /></button>
         </div>
       </label>
-      <label className="field"><span>또는 서버 주소 <em>(jjapki를 배포한 사이트 · 로그인·동기화도 이 주소를 써요)</em></span>
+      <label className="field"><span>서버 주소 <em>(jjapki를 배포한 사이트 · 로그인·동기화도 이 주소를 써요)</em></span>
         <input value={s.serverUrl} onChange={(e) => setS({ ...s, serverUrl: e.target.value })} placeholder="https://jjapki.vercel.app" inputMode="url" autoCapitalize="off" spellCheck={false} />
       </label>
-      <p className="help">키는 console.anthropic.com 에서 만들 수 있고, 사용한 만큼 요금이 나가요 (한 쪽 정리에 보통 몇십 원). 키를 넣으면 사진이 이 기기에서 Anthropic으로 바로 전송돼요.</p>
+      <p className="help">내 Claude 키는 console.anthropic.com 에서 만들 수 있고 쓴 만큼 요금이 나가요. 키를 넣으면 사진이 이 기기에서 Anthropic으로 바로 전송돼요.</p>
       <div className="form-actions"><button className="btn btn-primary" onClick={save}>저장</button></div>
     </section>
   );
