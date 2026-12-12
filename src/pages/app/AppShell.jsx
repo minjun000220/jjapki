@@ -7,6 +7,7 @@ const NAV = [
   { to: '/app', end: true, icon: 'home', label: '홈' },
   { to: '/app/add', icon: 'plus', label: '추가' },
   { to: '/app/browse', icon: 'search', label: '단어장' },
+  { to: '/app/notes', icon: 'book', label: '노트' },
   { to: '/app/stats', icon: 'chart', label: '통계' },
   { to: '/app/settings', icon: 'settings', label: '설정' },
 ];

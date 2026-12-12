@@ -4,12 +4,14 @@ import Icon from '../../components/Icon.jsx';
 import { useCollection, useLoad } from '../../lib/store.jsx';
 import { addNote, newId } from '../../lib/db.js';
 import { cardOrdsForNote, clozeNumbers } from '../../lib/template.js';
+import ConceptAdd from './ConceptAdd.jsx';
 import { MY_WORDS_DECK, TOEIC_LEVELS } from '../../lib/toeic.js';
 
 const TABS = [
   { id: 'manual', icon: 'pen', label: '직접 입력' },
-  { id: 'photo', icon: 'camera', label: '사진으로' },
-  { id: 'file', icon: 'file', label: '파일 가져오기' },
+  { id: 'concept', icon: 'book', label: '개념서 요약' },
+  { id: 'photo', icon: 'camera', label: '단어장 사진' },
+  { id: 'file', icon: 'file', label: '파일로' },
 ];
 
 function useDecksAndTypes() {
@@ -44,6 +46,7 @@ export default function Add() {
         ))}
       </div>
       {tab === 'manual' && <ManualAdd />}
+      {tab === 'concept' && <ConceptAdd />}
       {tab === 'photo' && <PhotoAdd />}
       {tab === 'file' && <FileImport />}
     </div>

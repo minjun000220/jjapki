@@ -60,6 +60,8 @@ export function openCollection(profileId = currentProfileId()) {
     media: 'name',
     meta: 'key',
   });
+  // v2: AI summaries of concept-book pages ("개념 요약")
+  db.version(2).stores({ summaries: 'id, did, created' });
   dbCache.set(profileId, db);
   return db;
 }
@@ -175,7 +177,8 @@ export function deckWithChildren(decks, did) {
 export async function deleteDeck(db, did) {
   const decks = await db.decks.toArray();
   const ids = deckWithChildren(decks, did);
-  await db.transaction('rw', db.decks, db.cards, db.notes, async () => {
+  await db.transaction('rw', db.decks, db.cards, db.notes, db.summaries, async () => {
+    await db.summaries.where('did').anyOf(ids).delete();
     const cards = await db.cards.where('did').anyOf(ids).toArray();
     const nids = [...new Set(cards.map((c) => c.nid))];
     await db.cards.where('did').anyOf(ids).delete();
@@ -205,8 +208,8 @@ export async function ensureDeckPath(db, name, conf) {
 
 // ---------- backup ----------
 export async function exportBackup(db) {
-  const [decks, notetypes, notes, cards, revlog, mediaRows, meta] = await Promise.all([
-    db.decks.toArray(), db.notetypes.toArray(), db.notes.toArray(), db.cards.toArray(), db.revlog.toArray(), db.media.toArray(), db.meta.toArray(),
+  const [decks, notetypes, notes, cards, revlog, mediaRows, meta, summaries] = await Promise.all([
+    db.decks.toArray(), db.notetypes.toArray(), db.notes.toArray(), db.cards.toArray(), db.revlog.toArray(), db.media.toArray(), db.meta.toArray(), db.summaries.toArray(),
   ]);
   const media = [];
   for (const m of mediaRows) {
@@ -215,13 +218,14 @@ export async function exportBackup(db) {
     for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
     media.push({ name: m.name, type: m.blob.type, data: btoa(bin) });
   }
-  return { app: 'jjapki', version: 1, exported: Date.now(), decks, notetypes, notes, cards, revlog, media, meta };
+  return { app: 'jjapki', version: 1, exported: Date.now(), decks, notetypes, notes, cards, revlog, media, meta, summaries };
 }
 
 export async function importBackup(db, data) {
   if (data?.app !== 'jjapki') throw new Error('jjapki 백업 파일이 아닙니다.');
-  await db.transaction('rw', [db.decks, db.notetypes, db.notes, db.cards, db.revlog, db.media, db.meta], async () => {
-    await Promise.all([db.decks.clear(), db.notetypes.clear(), db.notes.clear(), db.cards.clear(), db.revlog.clear(), db.media.clear(), db.meta.clear()]);
+  await db.transaction('rw', [db.decks, db.notetypes, db.notes, db.cards, db.revlog, db.media, db.meta, db.summaries], async () => {
+    await Promise.all([db.decks.clear(), db.notetypes.clear(), db.notes.clear(), db.cards.clear(), db.revlog.clear(), db.media.clear(), db.meta.clear(), db.summaries.clear()]);
+    await db.summaries.bulkPut(data.summaries || []);
     await db.decks.bulkPut(data.decks || []);
     await db.notetypes.bulkPut(data.notetypes || []);
     await db.notes.bulkPut(data.notes || []);

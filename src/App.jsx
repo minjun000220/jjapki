@@ -9,6 +9,7 @@ import Add from './pages/app/Add.jsx';
 import Browse from './pages/app/Browse.jsx';
 import Stats from './pages/app/Stats.jsx';
 import Settings from './pages/app/Settings.jsx';
+import Notes from './pages/app/Notes.jsx';
 import Toast from './components/Toast.jsx';
 
 export default function App() {
@@ -27,6 +28,8 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="add" element={<Add />} />
           <Route path="browse" element={<Browse />} />
+          <Route path="notes" element={<Notes />} />
+          <Route path="notes/:id" element={<Notes />} />
           <Route path="stats" element={<Stats />} />
           <Route path="settings" element={<Settings />} />
         </Route>

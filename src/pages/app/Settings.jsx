@@ -5,7 +5,8 @@ import { useCollection } from '../../lib/store.jsx';
 import { ACCENT_PRESETS, SURFACES, FONTS, DEFAULT_THEME, readableOn } from '../../lib/theme.js';
 import { createProfile, deleteProfile, listProfiles, saveProfiles, exportBackup, importBackup } from '../../lib/db.js';
 import { installToeicDeck, TOEIC_ROOT } from '../../lib/toeic.js';
-import { saveTextFile } from '../../lib/native.js';
+import { saveTextFile, isNative } from '../../lib/native.js';
+import { loadAiSettings, saveAiSettings } from '../../lib/summarize.js';
 
 const RATING_META = [
   { key: 'again', label: '다시' },
@@ -196,6 +197,8 @@ export default function Settings() {
       </section>
 
       {/* ---------------- data ---------------- */}
+      <AiSettings />
+
       <section className="panel">
         <h3 className="panel-title"><Icon name="layers" /> 데이터</h3>
         <p className="help">카드는 이 기기의 브라우저 안에 저장돼요. 다른 기기로 옮기거나 혹시 모를 일에 대비해 가끔 백업해 두세요.</p>
@@ -222,5 +225,32 @@ export default function Settings() {
         </Modal>
       )}
     </div>
+  );
+}
+
+function AiSettings() {
+  const { notify } = useCollection();
+  const [s, setS] = useState(loadAiSettings);
+  const [show, setShow] = useState(false);
+  const save = () => { saveAiSettings(s); setS(loadAiSettings()); notify('AI 요약 설정을 저장했어요'); };
+  return (
+    <section className="panel" id="ai">
+      <h3 className="panel-title"><Icon name="sparkle" /> AI 요약 (개념서)</h3>
+      <p className="help">
+        개념서 사진을 요약하고 카드를 만들 때 Anthropic의 Claude를 써요.
+        {isNative ? ' 앱에서는 아래 둘 중 하나가 필요해요.' : ' 사이트에 요약 서버가 켜져 있으면 비워 둬도 돼요.'}
+      </p>
+      <label className="field"><span>내 Claude API 키 <em>(이 기기에만 저장)</em></span>
+        <div className="row-gap">
+          <input type={show ? 'text' : 'password'} value={s.apiKey} onChange={(e) => setS({ ...s, apiKey: e.target.value })} placeholder="sk-ant-..." autoComplete="off" spellCheck={false} />
+          <button className="icon-btn" onClick={() => setShow((v) => !v)} aria-label="키 보기"><Icon name="eye" size={18} /></button>
+        </div>
+      </label>
+      <label className="field"><span>또는 요약 서버 주소 <em>(jjapki를 배포한 사이트)</em></span>
+        <input value={s.serverUrl} onChange={(e) => setS({ ...s, serverUrl: e.target.value })} placeholder="https://jjapki.vercel.app" inputMode="url" autoCapitalize="off" spellCheck={false} />
+      </label>
+      <p className="help">키는 console.anthropic.com 에서 만들 수 있고, 사용한 만큼 요금이 나가요 (한 쪽 정리에 보통 몇십 원). 키를 넣으면 사진이 이 기기에서 Anthropic으로 바로 전송돼요.</p>
+      <div className="form-actions"><button className="btn btn-primary" onClick={save}>저장</button></div>
+    </section>
   );
 }
