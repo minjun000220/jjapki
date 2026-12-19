@@ -118,6 +118,37 @@ export function parseGeminiResponse(res) {
   return normalizeSummary(raw);
 }
 
+/** OpenAI 호환 Chat Completions (레벨테스트 사이트 AI): request body */
+export function buildOpenAIRequest(images, { note = '' } = {}) {
+  return {
+    model: 'gpt-4.1-mini',
+    temperature: 0.2,
+    max_tokens: 16000,
+    response_format: { type: 'json_schema', json_schema: { name: 'jjapki_summary', strict: true, schema: SUMMARY_SCHEMA } },
+    messages: [
+      { role: 'system', content: SYSTEM },
+      {
+        role: 'user',
+        content: [
+          ...images.map((img) => ({ type: 'image_url', image_url: { url: `data:${img.mediaType};base64,${img.data}`, detail: 'high' } })),
+          { type: 'text', text: userText(images.length, note) },
+        ],
+      },
+    ],
+  };
+}
+
+/** OpenAI 호환 응답 → validated summary (throws with a Korean message). */
+export function parseOpenAIResponse(res) {
+  const choice = res?.choices?.[0];
+  if (!choice) throw new Error('정리 결과가 비어 있어요. 다시 시도해 주세요.');
+  if (choice.message?.refusal) throw new Error('이 사진은 정리할 수 없다고 해요. 다른 페이지로 해 보세요.');
+  if (choice.finish_reason === 'length') throw new Error('내용이 너무 길어요. 한 번에 한 쪽씩 찍어 주세요.');
+  let raw;
+  try { raw = JSON.parse(choice.message?.content || ''); } catch { throw new Error('정리 결과를 읽지 못했어요. 다시 시도해 주세요.'); }
+  return normalizeSummary(raw);
+}
+
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 
 /** Turns the final Message into a validated summary object (throws with a Korean message). */
